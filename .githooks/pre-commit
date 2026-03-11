@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Pre-commit hook: detect tokens, secrets, and credentials
+# Prevents accidental commit of sensitive data
+
+RED='\033[0;31m'
+NC='\033[0m'
+
+echo "Running token/secret detection..."
+
+# Get staged files (only added/modified, not deleted)
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null || true)
+
+if [ -z "$STAGED_FILES" ]; then
+    exit 0
+fi
+
+FAILED=0
+
+# Patterns that indicate tokens/secrets
+TOKEN_PATTERNS=(
+    'eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}'    # JWT tokens
+    'wiz[_-]?token'                                     # Wiz token references
+    'client_secret.*[:=].*[A-Za-z0-9]{16,}'            # Client secrets with values
+    'access_token.*[:=].*[A-Za-z0-9]{16,}'             # Access tokens with values
+    'refresh_token.*[:=].*[A-Za-z0-9]{16,}'            # Refresh tokens with values
+    'AKIA[0-9A-Z]{16}'                                  # AWS access keys
+    'BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY'        # Private keys
+    'sk-[A-Za-z0-9]{20,}'                              # API keys (OpenAI-style)
+    'ghp_[A-Za-z0-9]{36}'                              # GitHub PATs
+    'gho_[A-Za-z0-9]{36}'                              # GitHub OAuth tokens
+)
+
+# Files that should never be committed
+FORBIDDEN_FILES=(
+    'auth.json'
+    '.env'
+    'credentials.json'
+    'service-account.json'
+)
+
+# Check for forbidden files
+for file in $STAGED_FILES; do
+    basename=$(basename "$file")
+    for forbidden in "${FORBIDDEN_FILES[@]}"; do
+        if [ "$basename" = "$forbidden" ]; then
+            echo -e "${RED}BLOCKED:${NC} Forbidden file staged: $file"
+            FAILED=1
+        fi
+    done
+done
+
+# Check staged file contents for token patterns
+for file in $STAGED_FILES; do
+    # Skip binary files and this hook itself
+    if [[ "$file" == *.png ]] || [[ "$file" == *.jpg ]] || [[ "$file" == *.gif ]] || \
+       [[ "$file" == *.ico ]] || [[ "$file" == *.woff ]] || [[ "$file" == *.woff2 ]] || \
+       [[ "$file" == "$0" ]] || [[ "$file" == ".githooks/pre-commit" ]] || \
+       [[ "$file" == ".gitignore" ]] || [[ "$file" == ".dockerignore" ]]; then
+        continue
+    fi
+
+    # Get staged content of the file
+    CONTENT=$(git show ":$file" 2>/dev/null || true)
+    if [ -z "$CONTENT" ]; then
+        continue
+    fi
+
+    for pattern in "${TOKEN_PATTERNS[@]}"; do
+        if echo "$CONTENT" | grep -qE "$pattern"; then
+            echo -e "${RED}BLOCKED:${NC} Potential secret/token found in: $file (pattern: $pattern)"
+            FAILED=1
+        fi
+    done
+done
+
+# Check for Wiz GraphQL mutations in Go files
+for file in $STAGED_FILES; do
+    if [[ "$file" == *.go ]]; then
+        CONTENT=$(git show ":$file" 2>/dev/null || true)
+        if echo "$CONTENT" | grep -qE 'mutation\s+\w+'; then
+            echo -e "${RED}BLOCKED:${NC} GraphQL mutation detected in: $file — Wiz API must be READ-ONLY"
+            FAILED=1
+        fi
+    fi
+done
+
+if [ $FAILED -ne 0 ]; then
+    echo ""
+    echo "Commit blocked. Remove secrets/tokens and ensure Wiz API calls are read-only."
+    exit 1
+fi
+
+echo "Token/secret check passed."
+exit 0

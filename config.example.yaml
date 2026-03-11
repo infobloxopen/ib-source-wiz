@@ -1,0 +1,49 @@
+kind: source
+spec:
+  name: "wiz"
+  registry: "docker"
+  path: "ghcr.io/infobloxopen/ibcq-source-wiz:latest"
+  destinations: ["postgresql"]
+  tables:
+    # Core tables
+    - "wiz_vulnerability_findings"
+    - "wiz_vulnerabilities"
+    - "wiz_kubernetes_clusters"
+    - "wiz_container_images"
+    - "wiz_containers"
+    # Optional tables
+    - "wiz_pods"
+    - "wiz_image_layers"
+  backend_options:
+    table_name: "cq_state_wiz"
+    connection: "@@plugins.postgresql.connection"
+  spec:
+    # Option 1: Client credentials (production)
+    # graphql_endpoint: "https://api.us1.app.wiz.io/graphql"
+    # token_url: "https://auth.app.wiz.io/oauth/token"
+    # audience: "wiz-api"
+    # client_id: "${WIZ_CLIENT_ID}"
+    # client_secret: "${WIZ_CLIENT_SECRET}"
+
+    # Option 2: wizcli auth file (local development)
+    auth_file: "~/.wiz/auth.json"
+
+    # Project filtering (empty = all projects)
+    # project_ids:
+    #   - "project-uuid-1"
+    #   - "project-uuid-2"
+
+    # Pagination & timeouts
+    # page_size: 100
+    # max_retries: 5
+    # request_timeout: "10m"
+---
+kind: destination
+spec:
+  name: "postgresql"
+  path: "cloudquery/postgresql"
+  registry: "cloudquery"
+  version: "v8.7.2"
+  write_mode: "overwrite-delete-stale"
+  spec:
+    connection_string: "${POSTGRES_DSN}"

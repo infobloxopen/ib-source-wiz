@@ -1,0 +1,14 @@
+.git
+.github
+.githooks
+.claude
+.specify
+*.md
+!go.mod
+!go.sum
+.env
+auth.json
+.wiz/
+coverage.*
+*.test
+*.out
