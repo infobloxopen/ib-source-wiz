@@ -15,7 +15,7 @@ func TestResolveInventory_KubernetesClusters(t *testing.T) {
 
 	q.addResponse(wiz.GraphSearchResponse{
 		GraphSearch: struct {
-			TotalCount *int                `json:"totalCount"`
+			TotalCount *int                  `json:"totalCount"`
 			Nodes      []wiz.GraphSearchNode `json:"nodes"`
 			PageInfo   wiz.PageInfo          `json:"pageInfo"`
 		}{
@@ -67,7 +67,7 @@ func TestResolveInventory_ProjectFilter(t *testing.T) {
 
 	q.addResponse(wiz.GraphSearchResponse{
 		GraphSearch: struct {
-			TotalCount *int                `json:"totalCount"`
+			TotalCount *int                  `json:"totalCount"`
 			Nodes      []wiz.GraphSearchNode `json:"nodes"`
 			PageInfo   wiz.PageInfo          `json:"pageInfo"`
 		}{
@@ -114,7 +114,7 @@ func TestResolveInventory_Pagination(t *testing.T) {
 
 	q.addResponse(wiz.GraphSearchResponse{
 		GraphSearch: struct {
-			TotalCount *int                `json:"totalCount"`
+			TotalCount *int                  `json:"totalCount"`
 			Nodes      []wiz.GraphSearchNode `json:"nodes"`
 			PageInfo   wiz.PageInfo          `json:"pageInfo"`
 		}{
@@ -126,7 +126,7 @@ func TestResolveInventory_Pagination(t *testing.T) {
 	})
 	q.addResponse(wiz.GraphSearchResponse{
 		GraphSearch: struct {
-			TotalCount *int                `json:"totalCount"`
+			TotalCount *int                  `json:"totalCount"`
 			Nodes      []wiz.GraphSearchNode `json:"nodes"`
 			PageInfo   wiz.PageInfo          `json:"pageInfo"`
 		}{
@@ -160,7 +160,7 @@ func TestResolveInventory_EmptyResponse(t *testing.T) {
 
 	q.addResponse(wiz.GraphSearchResponse{
 		GraphSearch: struct {
-			TotalCount *int                `json:"totalCount"`
+			TotalCount *int                  `json:"totalCount"`
 			Nodes      []wiz.GraphSearchNode `json:"nodes"`
 			PageInfo   wiz.PageInfo          `json:"pageInfo"`
 		}{

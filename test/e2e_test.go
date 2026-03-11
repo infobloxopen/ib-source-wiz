@@ -88,7 +88,7 @@ func (c *e2eClient) Query(ctx context.Context, query string, variables map[strin
 }
 
 func (c *e2eClient) PageSize() int        { return 100 }
-func (c *e2eClient) ProjectIDs() []string  { return nil }
+func (c *e2eClient) ProjectIDs() []string { return nil }
 func (c *e2eClient) GetStateKey(_ context.Context, key string) (string, error) {
 	return c.state[key], nil
 }

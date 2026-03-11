@@ -122,10 +122,10 @@ func buildImageLayersRecord(table *schema.Table, nodes []wiz.GraphSearchNode) (a
 			}
 
 			for idx, layer := range layers {
-				bldr.Field(0).(*array.StringBuilder).Append(entity.ID)     // image_id
-				bldr.Field(1).(*array.StringBuilder).Append(entity.Name)   // image_name
-				bldr.Field(2).(*array.StringBuilder).Append(imageDigest)   // image_digest
-				bldr.Field(3).(*array.StringBuilder).Append(layer.Digest)  // layer_digest
+				bldr.Field(0).(*array.StringBuilder).Append(entity.ID)       // image_id
+				bldr.Field(1).(*array.StringBuilder).Append(entity.Name)     // image_name
+				bldr.Field(2).(*array.StringBuilder).Append(imageDigest)     // image_digest
+				bldr.Field(3).(*array.StringBuilder).Append(layer.Digest)    // layer_digest
 				bldr.Field(4).(*array.StringBuilder).Append(layer.MediaType) // media_type
 
 				if layer.Size > 0 {
